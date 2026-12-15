@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Match 3 to reveal!</title>
+<meta name="description" content="Someone has a surprise for you. Scratch and match 3 to reveal.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Match 3 to reveal!">
+<meta property="og:description" content="Someone has a surprise for you. Scratch and match 3 to reveal.">
+<meta property="og:image" content="https://djtwinstudio.github.io/Reveal/preview-match.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://djtwinstudio.github.io/Reveal/preview-match.png">
+<meta name="theme-color" content="#fbf6ef">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --cream:#fbf6ef; --ink:#4a3f4b; --boy:#8ec5e8; --boyd:#3f86b8; --girl:#f4b6c8; --girld:#c9577a; --gold:#d9b46a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; }
+  body { background:var(--cream); color:var(--ink); font-family:Nunito, system-ui, sans-serif;
+         display:flex; align-items:center; justify-content:center; padding:20px 12px; min-height:100%;
+         background-image: radial-gradient(circle at 15% 10%, #f7e6ee 0 120px, transparent 121px),
+                           radial-gradient(circle at 90% 85%, #e3f0f8 0 150px, transparent 151px); }
+  .card { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; width:100%; max-width:440px; background:#fff;
+          border-radius:28px; padding:28px 18px 22px; text-align:center; box-shadow:0 12px 40px rgba(74,63,75,.12); border:2px solid #f1e6d6; }
+  .tiny { font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:600; margin:0 0 6px; }
+  h1 { font-family:Fredoka, Nunito, sans-serif; font-weight:600; font-size:30px; margin:0 0 6px; line-height:1.15; }
+  .sub { margin:0 0 16px; font-size:15px; opacity:.8; }
+  .key { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 12px; margin:0 0 16px; font-size:12.5px; }
+  .key span { white-space:nowrap; }
+  .grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; max-width:330px; margin:0 auto; }
+  .spot { position:relative; aspect-ratio:1; border-radius:20px; overflow:hidden; background:#fff; box-shadow:0 0 0 2.5px #efe2cf; }
+  .under { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+           background:#fffaf4; transition:background .4s, transform .4s; }
+  .under.win { background:#fff1cf; transform:scale(1.04); box-shadow:inset 0 0 0 3px var(--gold); }
+  .dots { display:flex; gap:3px; }
+  .dot { width:18px; height:18px; border-radius:50%; }
+  .dot.B { background:radial-gradient(circle at 35% 30%, #cfe7f6, var(--boy) 60%, var(--boyd)); }
+  .dot.G { background:radial-gradient(circle at 35% 30%, #fde3eb, var(--girl) 60%, var(--girld)); }
+  .lbl { font-size:11.5px; font-weight:600; line-height:1.15; padding:0 4px; }
+  .heart { font-size:28px; color:#e9cfa0; }
+  canvas.cover { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:grab; transition:opacity .6s; }
+  .progress { margin:14px 0 0; font-size:14px; min-height:20px; opacity:.8; }
+  .result { font-family:Fredoka, sans-serif; font-weight:600; font-size:28px; margin:10px 0 0; opacity:0; transform:scale(.8);
+            transition:all .6s cubic-bezier(.2,1.4,.4,1); }
+  .result.show { opacity:1; transform:scale(1); }
+  .result .b { color:var(--boyd); } .result .g { color:var(--girld); }
+  .help { margin-top:14px; font-size:13px; }
+  .help button { background:none; border:none; color:var(--ink); opacity:.6; text-decoration:underline; font:inherit; cursor:pointer; padding:6px; }
+  .foot { margin-top:10px; font-size:11px; opacity:.45; }
+  #fx { position:fixed; inset:0; pointer-events:none; z-index:5; }
+  @media (max-width:380px){ h1{ font-size:25px; } .dot{ width:15px; height:15px; } .lbl{ font-size:10.5px; } }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main class="card" id="card"></main>
+<script>
+(function(){
+  var KIND = "triplets", WIN = "BBG", LINE = "It's two boys and a girl!";
+  var card = document.getElementById('card');
+  if (KIND === 'demo') { card.innerHTML = '<p class="tiny">Scratch reveal</p><h1>Nothing to see here yet</h1><p class="sub" style="margin:0">Open the private reveal link you were sent to start scratching.</p>'; return; }
+
+  var NAMES = { BB:'Two boys', GG:'Two girls', BG:'Boy + girl', BBB:'Three boys', GGG:'Three girls', BBG:'2 boys + girl', BGG:'Boy + 2 girls' };
+  var combos = KIND === 'twins' ? ['BB','GG','BG'] : ['BBB','GGG','BBG','BGG'];
+  // 3 of the winning result, 2 of each other result, hearts to fill 9
+  var tiles = [WIN, WIN, WIN];
+  combos.forEach(function(c){ if (c !== WIN) tiles.push(c, c); });
+  while (tiles.length < 9) tiles.push('H');
+  for (var i = tiles.length - 1; i > 0; i--) { var j = Math.floor(Math.random()*(i+1)); var t = tiles[i]; tiles[i] = tiles[j]; tiles[j] = t; }
+
+  function face(c){
+    if (c === 'H') return '<div class="heart">♡</div><div class="lbl" style="opacity:.6">Try again</div>';
+    return '<div class="dots">' + c.split('').map(function(s){ return '<span class="dot ' + s + '"></span>'; }).join('') + '</div><div class="lbl">' + NAMES[c] + '</div>';
+  }
+  var key = combos.map(function(c){ return '<span>' + c.split('').map(function(s){ return '<span class="dot ' + s + '" style="display:inline-block;width:10px;height:10px;margin-right:1px;vertical-align:-1px"></span>'; }).join('') + ' ' + NAMES[c] + '</span>'; }).join('');
+
+  var html = '<p class="tiny">A little surprise</p><h1>Match 3 to reveal our ' + KIND + '!</h1>' +
+    '<p class="sub">Scratch the spots. Find 3 the same to reveal the news.</p><div class="key">' + key + '</div><div class="grid">';
+  tiles.forEach(function(c, i){ html += '<div class="spot"><div class="under" data-c="' + c + '">' + face(c) + '</div><canvas class="cover" aria-label="Scratch spot ' + (i+1) + '"></canvas></div>'; });
+  html += '</div><p class="progress" id="prog" aria-live="polite"></p><p class="result" id="result" aria-live="polite"></p>' +
+    '<div class="help"><button id="all" type="button">Can\'t scratch? Tap to reveal</button></div><p class="foot">DJTwinStudio</p>';
+  card.innerHTML = html;
+
+  var covers = [].slice.call(document.querySelectorAll('canvas.cover'));
+  var found = {}, over = false;
+
+  function paintCover(c){
+    var dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
+    c.width = r.width*dpr; c.height = r.height*dpr;
+    var x = c.getContext('2d');
+    var g = x.createRadialGradient(c.width*.35,c.height*.3,4,c.width/2,c.height/2,c.width*.75);
+    g.addColorStop(0,'#f6e9c8'); g.addColorStop(.55,'#dcc08a'); g.addColorStop(1,'#c09a58');
+    x.fillStyle = g; x.fillRect(0,0,c.width,c.height);
+    for (var i=0;i<40;i++){ x.fillStyle = 'rgba(255,255,255,' + (Math.random()*.6+.2) + ')';
+      x.beginPath(); x.arc(Math.random()*c.width, Math.random()*c.height, (Math.random()*1.4+.4)*dpr, 0, 7); x.fill(); }
+    x.fillStyle = 'rgba(255,255,255,.9)'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = (26*dpr) + 'px sans-serif'; x.fillText('✧', c.width/2, c.height/2);
+    x.globalCompositeOperation = 'destination-out';
+    c._dpr = dpr; c._x = x; c._n = 0; c._cleared = false;
+  }
+  function clearedRatio(c){
+    var d = c._x.getImageData(0,0,c.width,c.height).data, clear = 0, total = 0;
+    for (var i=3;i<d.length;i+=48){ total++; if (d[i] === 0) clear++; }
+    return clear/total;
+  }
+  function finish(c, silent){
+    if (c._cleared) return; c._cleared = true; c.style.opacity = 0;
+    setTimeout(function(){ c.style.display = 'none'; }, 650);
+    if (silent || over) return;
+    var v = c.previousElementSibling.getAttribute('data-c');
+    if (v === 'H') return;
+    found[v] = (found[v] || 0) + 1;
+    var best = Object.keys(found).filter(function(k){ return found[k] === 2; });
+    document.getElementById('prog').textContent = found[v] === 2 ? 'Two the same... keep going!' : (best.length ? 'Two the same... keep going!' : '');
+    if (found[v] === 3) win();
+  }
+  covers.forEach(function(c){
+    var down = false, last = null;
+    function pos(e){ var r = c.getBoundingClientRect(); return [(e.clientX-r.left)*c._dpr, (e.clientY-r.top)*c._dpr]; }
+    function scratch(p){
+      if (c._cleared) return;
+      var x = c._x; x.lineWidth = 26*c._dpr; x.lineCap = 'round'; x.lineJoin = 'round';
+      x.beginPath(); x.moveTo((last||p)[0], (last||p)[1]); x.lineTo(p[0]+.1, p[1]+.1); x.stroke(); last = p;
+      if (++c._n % 10 === 0 && clearedRatio(c) > .45) finish(c);
+    }
+    c.addEventListener('pointerdown', function(e){ down = true; last = null; c.setPointerCapture(e.pointerId); scratch(pos(e)); e.preventDefault(); });
+    c.addEventListener('pointermove', function(e){ if (down || (e.buttons & 1)) scratch(pos(e)); });
+    c.addEventListener('pointerleave', function(){ last = null; });
+    ['pointerup','pointercancel'].forEach(function(t){ c.addEventListener(t, function(){ down = false; last = null; if (!c._cleared && clearedRatio(c) > .45) finish(c); }); });
+  });
+  covers.forEach(paintCover);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ covers.forEach(function(c){ if (!c._n && !c._cleared) paintCover(c); }); });
+
+  document.getElementById('all').addEventListener('click', function(){
+    covers.forEach(function(c){ if (c.previousElementSibling.getAttribute('data-c') === WIN) finish(c); });
+  });
+
+  function win(){
+    over = true;
+    covers.forEach(function(c){ finish(c, true); });
+    [].forEach.call(document.querySelectorAll('.under'), function(u){ if (u.getAttribute('data-c') === WIN) u.classList.add('win'); else u.style.opacity = .45; });
+    document.getElementById('prog').textContent = 'You matched 3!';
+    var res = document.getElementById('result');
+    res.innerHTML = LINE.replace(/(boys?)/g,'<span class="b">$1</span>').replace(/(girls?)/g,'<span class="g">$1</span>');
+    res.classList.add('show');
+    document.getElementById('all').style.visibility = 'hidden';
+    confetti();
+  }
+  function confetti(){
+    var fx = document.getElementById('fx'), x = fx.getContext('2d'), dpr = window.devicePixelRatio || 1;
+    fx.width = innerWidth*dpr; fx.height = innerHeight*dpr;
+    var cols = [];
+    if (WIN.indexOf('B') > -1) cols.push('#8ec5e8','#3f86b8','#cfe7f6'); if (WIN.indexOf('G') > -1) cols.push('#f4b6c8','#c9577a','#fbe0e8'); cols.push('#d9b46a','#ffffff');
+    var ps = [];
+    for (var i=0;i<180;i++) ps.push({ x: Math.random()*fx.width, y: -Math.random()*fx.height*.6, vx:(Math.random()-.5)*2*dpr,
+      vy:(Math.random()*2+2)*dpr, s:(Math.random()*6+4)*dpr, r:Math.random()*6, vr:(Math.random()-.5)*.2, c: cols[i % cols.length], h: Math.random() < .25 });
+    var t0 = performance.now();
+    (function frame(t){
+      x.clearRect(0,0,fx.width,fx.height);
+      ps.forEach(function(p){ p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle = p.c;
+        if (p.h){ x.beginPath(); x.arc(0,0,p.s/2,0,7); x.fill(); } else x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); x.restore(); });
+      if (t - t0 < 6000) requestAnimationFrame(frame); else x.clearRect(0,0,fx.width,fx.height);
+    })(t0);
+  }
+})();
+</script>
+</body>
+</html>
