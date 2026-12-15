@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Can you find the matches?</title>
 <meta name="description" content="Someone has a surprise for you. Match the cards to reveal it.">
@@ -19,9 +20,9 @@
   .c { position:relative; aspect-ratio: 3 / 4; cursor:pointer; transform-style:preserve-3d; transition:transform .45s; }
   .c.up, .c.done { transform:rotateY(180deg); }
   .c > div { position:absolute; inset:0; border-radius:12px; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; align-items:center; justify-content:center; }
-  .back { background:linear-gradient(135deg, #f6e9c8, #dcc08a 60%, #c09a58); box-shadow:inset 0 0 0 3px rgba(255,255,255,.5); color:#fff; font:600 22px Fredoka, sans-serif; }
-  .front { background:#fffaf4; box-shadow:inset 0 0 0 2px #efe2cf; transform:rotateY(180deg); font-size:34px; }
-  .c.done .front { background:#fff1cf; box-shadow:inset 0 0 0 3px var(--gold); }
+  .back { background:radial-gradient(circle at 30% 25%, rgba(255,255,255,.55) 0 18%, transparent 19%), linear-gradient(135deg, #fbc6d8, #d6c6f0 55%, #b9dcf2); box-shadow:inset 0 0 0 3px rgba(255,255,255,.7); color:#fff; font:600 24px Fredoka, sans-serif; text-shadow:0 1px 3px rgba(201,87,122,.35); }
+  .front { background:#fff; box-shadow:inset 0 0 0 2px #fbd9e5; transform:rotateY(180deg); font-size:34px; }
+  .c.done .front { background:#fff4f8; box-shadow:inset 0 0 0 3px #f49ab8; }
   .c.done { animation:none; }
   .moves { font-size:13px; opacity:.7; margin:10px 0 0; }
   .babies { display:flex; gap:12px; justify-content:center; margin:14px 0 0; perspective:800px; }
@@ -66,7 +67,7 @@
   var grid = document.getElementById('grid'), movesEl = document.getElementById('moves');
   deck.forEach(function(ic, i){
     var c = document.createElement('div'); c.className = 'c'; c.dataset.i = ic;
-    c.innerHTML = '<div class="back">?</div><div class="front">' + ic + '</div>';
+    c.innerHTML = '<div class="back">\u2661</div><div class="front">' + ic + '</div>';
     c.addEventListener('click', function(){ flip(c); }); grid.appendChild(c);
   });
   var open = [], moves = 0, matched = 0, busy = false, over = false;

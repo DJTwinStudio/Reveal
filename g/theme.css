@@ -1,3 +1,4 @@
+:root { color-scheme: only light; }
 /* DJTwinStudio cute blue + pink theme (all games except the ultrasound) */
 :root { --boy:#8ec5e8; --boyd:#3f86b8; --girl:#f4b6c8; --girld:#c9577a; --gold:#e8b04f; --ink:#4a3f5c; }
 html { background:#fdf2f6; }

@@ -1,6 +1,7 @@
+:root { color-scheme: only light; }
 :root { --cream:#fbf6ef; --ink:#4a3f4b; --boy:#8ec5e8; --boyd:#3f86b8; --girl:#f4b6c8; --girld:#c9577a; --gold:#d9b46a; }
 * { box-sizing:border-box; }
-html,body { margin:0; height:100%; }
+html,body { margin:0; height:100%; } html { background:#fdf2f6; }
 body { background:var(--cream); color:var(--ink); font-family:Nunito, system-ui, sans-serif;
        display:flex; align-items:center; justify-content:center; padding:18px 12px; min-height:100%;
        background-image: radial-gradient(circle at 15% 10%, #f7e6ee 0 120px, transparent 121px),
@@ -9,7 +10,7 @@ body { background:var(--cream); color:var(--ink); font-family:Nunito, system-ui,
         border-radius:28px; padding:26px 18px 20px; text-align:center; box-shadow:0 12px 40px rgba(74,63,75,.12); border:2px solid #f1e6d6; position:relative; }
 .tiny { font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:600; margin:0 0 6px; }
 h1 { font-family:Fredoka, Nunito, sans-serif; font-weight:600; font-size:29px; margin:0 0 6px; line-height:1.15; }
-.sub { margin:0 0 14px; font-size:15px; opacity:.8; min-height:1.3em; }
+.sub { margin:0 0 14px; font-size:16px; color:#5d5070; min-height:1.3em; }
 .result { font-family:Fredoka, sans-serif; font-weight:600; font-size:28px; margin:12px 0 0; opacity:0; transform:scale(.8);
           transition:all .6s cubic-bezier(.2,1.4,.4,1); min-height:0; }
 .result.show { opacity:1; transform:scale(1); }
@@ -24,6 +25,6 @@ h1 { font-family:Fredoka, Nunito, sans-serif; font-weight:600; font-size:29px; m
 .chip.B { background:#e2f1fa; color:var(--boyd); } .chip.G { background:#fde9ef; color:var(--girld); }
 @keyframes pop { from { transform:scale(.4); opacity:0; } to { transform:scale(1); opacity:1; } }
 #fx { position:fixed; inset:0; pointer-events:none; z-index:50; }
-.demo-bar { position:fixed; top:0; left:0; right:0; background:#4a3f4b; color:#fff; font-size:12px; padding:6px 10px; text-align:center; z-index:60; }
-.demo-bar a { color:#f4d58d; }
+.demo-bar { position:fixed; top:0; left:0; right:0; background:linear-gradient(90deg,#cfe7f6,#fbd3e0); color:#4a3f5c; font-weight:600; font-size:12px; padding:6px 10px; text-align:center; z-index:60; }
+.demo-bar a { color:#c9577a; }
 @media (max-width:380px){ h1{ font-size:24px; } }
