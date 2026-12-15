@@ -8,7 +8,7 @@
 <meta property="og:title" content="Try the DJTwinStudio reveal games">
 <meta property="og:description" content="Play every twins and triplets reveal game before you buy.">
 <meta property="og:image" content="https://djtwinstudio.github.io/Reveal/preview-try.png">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="../g/theme.css">
 <style>
   :root { --ink:#4a3f4b; --gold:#d9b46a; }
   * { box-sizing:border-box; }
@@ -19,7 +19,7 @@
   h1 { font-family:Fredoka, sans-serif; font-weight:600; font-size:34px; text-align:center; margin:6px 0 4px; }
   .lead { text-align:center; margin:0 auto 22px; max-width:520px; opacity:.85; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; }
-  .g { background:#fff; border:2px solid #f1e6d6; border-radius:22px; padding:18px 16px 16px; box-shadow:0 8px 26px rgba(74,63,75,.08); }
+  .g { position:relative; z-index:1; background:#fff; border:2px solid #fde3ec; border-radius:22px; padding:18px 16px 16px; box-shadow:0 8px 26px rgba(74,63,75,.08); }
   .g .ic { font-size:34px; line-height:1; }
   .g h2 { font-family:Fredoka, sans-serif; font-weight:600; font-size:20px; margin:8px 0 4px; }
   .g p { margin:0 0 10px; font-size:14px; opacity:.8; }
@@ -42,12 +42,16 @@
 </div>
 <script>
   var GAMES = [
-    ['scan',    '🩺', 'Ultrasound Scan', 'Rub the scan to find each heartbeat, then see boy or girl.', 1],
-    ['pairs',   '🧸', 'Find the Twins', 'A memory game. Match the pairs (or sets of 3), then flip each baby card.', 1],
-    ['rattle',  '🍼', 'Shake the Rattle', 'Shake your phone until the rattle pops open.', 1],
-    ['stork',   '🧺', 'Stork Delivery', 'Catch the stork’s bundles, then the special delivery arrives.', 1],
-    ['match',   '✨', 'Match 3 Scratch', 'Scratch 9 gold spots and find 3 the same.', 0],
-    ['scratch', '🎟️', 'Scratch Reveal', 'One scratch circle for each baby.', 0]
+    ['pinata',  '🪅', 'Whack the Piñata', 'Tap each piñata until it bursts and the candy spills out in blue and pink.', 1],
+    ['cake',    '🎂', 'Cut the Cake', 'Slice down through each layer to see the colour inside.', 1],
+    ['bubbles', '🛁', 'Bubble Bath Pop', 'Pop the bubbles to find the rubber ducks hiding in the bath.', 1],
+    ['word',    '🔤', 'Baby Word Guess', 'Solve the word puzzle to unlock the news.', 1],
+    ['crystal', '🔮', 'Crystal Ball Fortune', 'Rub the crystal ball, then draw a fortune card for each baby.', 1],
+    ['safe',    '🔐', 'Crack the Safe', 'Turn the dial and listen for the clicks to crack the code.', 1],
+    ['pairs',   '🧸', 'Find the Twins', 'A memory game. Match the pairs (or sets of 3), then flip each baby card.', 0],
+    ['rattle',  '🍼', 'Shake the Rattle', 'Shake your phone until the rattle pops open.', 0],
+    ['scan',    '🩺', 'Ultrasound Scan', 'Rub the scan to find each heartbeat, then see boy or girl.', 0],
+    ['match',   '✨', 'Match 3 Scratch', 'Scratch 9 gold spots and find 3 the same.', 0]
   ];
   var R = { Twins:['BB','GG','BG'], Triplets:['BBB','GGG','BBG','BGG'] };
   var NM = { BB:'2 boys', GG:'2 girls', BG:'boy + girl', BBB:'3 boys', GGG:'3 girls', BBG:'2 boys + girl', BGG:'boy + 2 girls' };

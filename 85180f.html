@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ask the crystal ball!</title>
+<meta name="description" content="Someone has a surprise for you. Ask the crystal ball to reveal it.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Ask the crystal ball!">
+<meta property="og:description" content="Someone has a surprise for you. Ask the crystal ball to reveal it.">
+<meta property="og:image" content="https://djtwinstudio.github.io/Reveal/preview-crystal.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffe1ec">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="g/core.css"><link rel="stylesheet" href="g/theme.css">
+<style>
+  .ballwrap { position:relative; width:240px; height:270px; margin:0 auto; touch-action:none; }
+  .glow { position:absolute; left:10px; top:0; width:220px; height:220px; border-radius:50%; box-shadow:0 0 50px 10px rgba(185,166,232,.55); animation:pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { box-shadow:0 0 40px 6px rgba(185,166,232,.45) } 50% { box-shadow:0 0 60px 16px rgba(244,154,184,.55) } }
+  .ball { position:absolute; left:10px; top:0; width:220px; height:220px; border-radius:50%; overflow:hidden;
+          background:radial-gradient(circle at 50% 55%, #fff 0, #f6eefc 45%, #dcd0f3 100%); box-shadow:inset -14px -18px 30px rgba(140,110,200,.35); }
+  .ball canvas { position:absolute; inset:0; width:100%; height:100%; cursor:grab; }
+  .vision { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; padding:40px; }
+  .vision span { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; }
+  .vision span.B { background:radial-gradient(circle at 35% 30%, #e2f1fa, #8ec5e8); } .vision span.G { background:radial-gradient(circle at 35% 30%, #fde9ef, #f4b6c8); }
+  .shine { position:absolute; left:38px; top:22px; width:60px; height:34px; border-radius:50%; background:rgba(255,255,255,.75); transform:rotate(-30deg); filter:blur(2px); pointer-events:none; }
+  .stand { position:absolute; left:50%; bottom:0; width:170px; height:62px; margin-left:-85px; }
+  .cards { display:flex; gap:10px; justify-content:center; margin-top:12px; perspective:900px; }
+  .tc { width:96px; height:150px; position:relative; transform-style:preserve-3d; transition:transform .8s; cursor:pointer; animation:pop .5s cubic-bezier(.2,1.6,.4,1) backwards; }
+  .tc.up { transform:rotateY(180deg); }
+  .tc > div { position:absolute; inset:0; border-radius:12px; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:8px; }
+  .tc .bk { background:linear-gradient(160deg, #9b87d6, #f49ab8); box-shadow:inset 0 0 0 4px rgba(255,255,255,.6); color:#fff; font:600 13px Fredoka, sans-serif; }
+  .tc .bk b { font-size:34px; line-height:1; }
+  .tc .fr { transform:rotateY(180deg); background:#fffaf2; box-shadow:inset 0 0 0 3px #e8b04f, inset 0 0 0 7px #fff, inset 0 0 0 8px #f1d79c; font:600 13px Fredoka, sans-serif; }
+  .tc .fr .ic { font-size:40px; } .tc .fr .nm { font-size:11px; opacity:.75; text-align:center; line-height:1.2 }
+  .tc .fr.B .sx { color:#3f86b8 } .tc .fr.G .sx { color:#c9577a }
+  .fortune { font:600 16px Fredoka, sans-serif; color:#8a6fb3; min-height:22px; margin:10px 0 0; }
+  .wiggle:not(.up) { animation:pop .5s cubic-bezier(.2,1.6,.4,1) backwards, wig .7s ease-in-out .6s infinite; }
+  @keyframes wig { 0%,100% { transform:rotate(0) } 25% { transform:rotate(-4deg) } 75% { transform:rotate(4deg) } }
+</style>
+<script>window.DJCFG = { res: "GG" };</script>
+<script src="g/core.js"></script>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main class="card">
+  <p class="tiny">A little surprise</p>
+  <h1>Ask the crystal ball!</h1>
+  <p class="sub" id="sub">Rub the crystal ball in circles to clear the mist</p>
+  <div class="ballwrap">
+    <div class="glow"></div>
+    <div class="ball" id="ball"><div class="vision" id="vision"></div><canvas id="mist"></canvas><div class="shine"></div></div>
+    <svg class="stand" viewBox="0 0 170 62"><path d="M30 8h110l14 40H16z" fill="#c9a3e8"/><path d="M30 8h110l4 12H26z" fill="#e3c8f5"/>
+      <rect x="6" y="46" width="158" height="14" rx="7" fill="#b18bd8"/><circle cx="60" cy="30" r="4" fill="#ffe08a"/><circle cx="85" cy="32" r="4" fill="#ffe08a"/><circle cx="110" cy="30" r="4" fill="#ffe08a"/></svg>
+  </div>
+  <p class="fortune" id="fortune"></p>
+  <div class="cards" id="cards"></div>
+  <p class="result" id="result" aria-live="polite"></p>
+  <div class="help"><button id="all" type="button">Too mysterious? Tap to reveal</button></div>
+  <p class="foot">DJTwinStudio</p>
+</main>
+<script>
+(function(){
+  var N = DJ.babies.length, sub = document.getElementById('sub'), fortune = document.getElementById('fortune');
+  document.getElementById('vision').innerHTML = DJ.babies.map(function(){ return '<span style="background:radial-gradient(circle at 35% 30%, #fff, #efe6fb)">👶</span>'; }).join('');
+  var cv = document.getElementById('mist'), x, W, H, dpr, done = false, n = 0;
+  function paint(){
+    dpr = window.devicePixelRatio || 1; var r = cv.getBoundingClientRect(); W = cv.width = r.width*dpr; H = cv.height = r.height*dpr; x = cv.getContext('2d');
+    var g = x.createRadialGradient(W*.45, H*.45, 10, W/2, H/2, W*.6); g.addColorStop(0, '#e9dcfa'); g.addColorStop(.6, '#cdb8ef'); g.addColorStop(1, '#f2bfd6');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (var i=0;i<60;i++){ x.fillStyle = 'rgba(255,255,255,' + (Math.random()*.35) + ')'; x.beginPath(); x.arc(Math.random()*W, Math.random()*H, (Math.random()*18 + 6)*dpr, 0, 7); x.fill(); }
+    for (var j=0;j<40;j++){ x.fillStyle = 'rgba(255,240,180,' + (Math.random()*.9) + ')'; x.beginPath(); x.arc(Math.random()*W, Math.random()*H, (Math.random()*1.8 + .6)*dpr, 0, 7); x.fill(); }
+    x.globalCompositeOperation = 'destination-out';
+  }
+  paint();
+  function ratio(){ var d = x.getImageData(0, 0, W, H).data, c = 0, t = 0, R = W/2*0.92; for (var y=0;y<H;y+=4) for (var xx=0;xx<W;xx+=4){ if ((xx-W/2)*(xx-W/2)+(y-H/2)*(y-H/2) > R*R) continue; t++; if (d[(y*W+xx)*4+3] < 60) c++; } return c/t; }
+  var last = null, down = false;
+  function rub(e){
+    if (done) return; var r = cv.getBoundingClientRect(), p = [(e.clientX - r.left)*dpr, (e.clientY - r.top)*dpr];
+    var grd = x.createRadialGradient(p[0], p[1], 0, p[0], p[1], 34*dpr); grd.addColorStop(0, 'rgba(0,0,0,.35)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = grd; x.beginPath(); x.arc(p[0], p[1], 34*dpr, 0, 7); x.fill();
+    if (++n % 8 === 0) { DJ.sfx.flip(); var k = ratio(); if (k > .15 && !fortune.textContent) fortune.textContent = 'The mist is clearing... I see something...';
+      if (k > .4) { fortune.textContent = 'I see... ' + (N === 2 ? 'TWO' : 'THREE') + ' little ones in your future!'; clear(); } }
+  }
+  cv.addEventListener('pointerdown', function(e){ DJ.audio(); down = true; cv.setPointerCapture(e.pointerId); rub(e); });
+  cv.addEventListener('pointermove', function(e){ if (down || (e.buttons & 1)) rub(e); });
+  ['pointerup','pointercancel'].forEach(function(t){ cv.addEventListener(t, function(){ down = false; }); });
+  function clear(){
+    if (done) return; done = true; cv.style.transition = 'opacity .8s'; cv.style.opacity = 0; DJ.sfx.match();
+    setTimeout(function(){ sub.textContent = 'Now draw a fortune card for each baby'; cards(); }, 1200);
+  }
+  var NAMES = { B: [['🧸', 'The Brave Bear'], ['🚀', 'The Little Star Explorer'], ['🦁', 'The Gentle Lion']],
+                G: [['🐰', 'The Sweet Bunny'], ['🦋', 'The Butterfly Dream'], ['🌸', 'The Blossom Fairy']] };
+  function cards(){
+    var box = document.getElementById('cards'), left = N, used = { B: 0, G: 0 };
+    DJ.babies.forEach(function(s, i){
+      var nm = NAMES[s][used[s]++ % 3];
+      var c = document.createElement('div'); c.className = 'tc wiggle'; c.style.animationDelay = (i*.15) + 's';
+      c.innerHTML = '<div class="bk"><b>✨</b>Baby ' + DJ.letters[i] + '<span style="font-size:10px;opacity:.85">tap to draw</span></div>' +
+        '<div class="fr ' + s + '"><span class="ic">' + nm[0] + '</span><span class="nm">' + nm[1] + '</span><span class="sx">' + (s === 'B' ? 'BOY' : 'GIRL') + '</span></div>';
+      c.addEventListener('click', function(){ if (c.classList.contains('up')) return; c.classList.add('up'); DJ.sfx.pop(); DJ.buzz(40);
+        if (--left === 0) setTimeout(function(){ fortune.textContent = 'The stars have spoken!'; DJ.showResult(document.getElementById('result')); document.getElementById('all').style.visibility = 'hidden'; }, 900); });
+      box.appendChild(c);
+    });
+  }
+  document.getElementById('all').addEventListener('click', function(){
+    DJ.audio(); if (!done) { fortune.textContent = 'I see... ' + (N === 2 ? 'TWO' : 'THREE') + ' little ones in your future!'; clear(); }
+    setTimeout(function(){ [].forEach.call(document.querySelectorAll('.tc:not(.up)'), function(c, i){ setTimeout(function(){ c.click(); }, i*500); }); }, 1500);
+  });
+})();
+</script>
+</body>
+</html>

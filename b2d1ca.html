@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bubble bath surprise!</title>
+<meta name="description" content="Someone has a surprise for you. Pop the bubbles to find it.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Bubble bath surprise!">
+<meta property="og:description" content="Someone has a surprise for you. Pop the bubbles to find it.">
+<meta property="og:image" content="https://djtwinstudio.github.io/Reveal/preview-bubbles.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffe1ec">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="g/core.css"><link rel="stylesheet" href="g/theme.css">
+<style>
+  .tub { position:relative; width:320px; height:230px; margin:0 auto; touch-action:manipulation; }
+  .tubbody { position:absolute; left:6px; right:6px; bottom:22px; height:150px; border-radius:20px 20px 90px 90px;
+             background:linear-gradient(#ffffff, #f3eef6); box-shadow:inset 0 -10px 0 #e9e1ef, 0 10px 20px rgba(74,63,92,.12); border:4px solid #fff; }
+  .rim { position:absolute; left:0; right:0; bottom:162px; height:18px; border-radius:12px; background:linear-gradient(#fff, #efe8f3); box-shadow:0 3px 6px rgba(74,63,92,.1); z-index:3; }
+  .water { position:absolute; left:14px; right:14px; bottom:120px; height:52px; border-radius:30px; background:linear-gradient(#cfe9f7, #a9d4ee); }
+  .feet { position:absolute; bottom:0; width:22px; height:26px; border-radius:0 0 12px 12px; background:#f2b8cb; } .feet.fa { left:50px } .feet.fb { right:50px }
+  .tap { position:absolute; right:-6px; bottom:170px; width:46px; height:40px; }
+  .duck { position:absolute; width:62px; height:56px; z-index:2; transition:transform .4s cubic-bezier(.2,1.6,.4,1); }
+  .duck.found { transform:translateY(-8px) scale(1.12); }
+  .duck .t { position:absolute; left:0; right:0; bottom:-20px; text-align:center; font:600 12px Fredoka, sans-serif; opacity:0; transition:opacity .3s; }
+  .duck.found .t { opacity:1; }
+  .b { position:absolute; border-radius:50%; z-index:4; cursor:pointer;
+       background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.98) 0 12%, rgba(255,255,255,.55) 13% 40%, rgba(214,236,250,.75) 70%, rgba(247,200,218,.8) 100%);
+       box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95), 0 2px 6px rgba(143,180,210,.25); animation:wob 3s ease-in-out infinite; }
+  .b.pop { animation:pop2 .25s forwards; pointer-events:none; }
+  @keyframes wob { 0%,100% { transform:translate(0,0) scale(1) } 50% { transform:translate(2px,-4px) scale(1.04) } }
+  @keyframes pop2 { to { transform:scale(1.5); opacity:0 } }
+  .count { font-size:13px; opacity:.75; margin:6px 0 0; }
+</style>
+<script>window.DJCFG = { res: "BGG" };</script>
+<script src="g/core.js"></script>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main class="card">
+  <p class="tiny">A little surprise</p>
+  <h1>Bubble bath surprise!</h1>
+  <p class="sub" id="sub">Pop the bubbles to find who's hiding in the bath</p>
+  <div class="tub" id="tub">
+    <div class="water"></div><div class="tubbody"></div><div class="rim"></div><div class="feet fa"></div><div class="feet fb"></div>
+    <svg class="tap" viewBox="0 0 46 40"><rect x="18" y="0" width="10" height="22" rx="4" fill="#d9c9e8"/><path d="M4 22h38v8a6 6 0 0 1-6 6H22" fill="none" stroke="#d9c9e8" stroke-width="7" stroke-linecap="round"/></svg>
+  </div>
+  <p class="count" id="count"></p>
+  <div class="chips" id="chips"></div>
+  <p class="result" id="result" aria-live="polite"></p>
+  <div class="help"><button id="all" type="button">Pop them all for me</button></div>
+  <p class="foot">DJTwinStudio</p>
+</main>
+<script>
+(function(){
+  var tub = document.getElementById('tub'), sub = document.getElementById('sub'), chips = document.getElementById('chips'), N = DJ.babies.length;
+  function duckSvg(fill, dark){
+    return '<svg viewBox="0 0 62 56"><ellipse cx="32" cy="40" rx="26" ry="14" fill="' + fill + '"/><circle cx="22" cy="22" r="14" fill="' + fill + '"/>' +
+      '<path d="M8 22q-8 1-8 5 6 2 10 0z" fill="#f6a65c"/><circle cx="19" cy="19" r="2.6" fill="#4a3f5c"/><circle cx="18" cy="26" r="3" fill="#f49ab8" opacity=".6"/>' +
+      '<path d="M40 34q12-8 18 2" stroke="' + dark + '" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+  }
+  var spots = N === 2 ? [[70, 58], [190, 62]] : [[42, 60], [130, 54], [220, 60]];
+  var ducks = DJ.babies.map(function(s, i){
+    var d = document.createElement('div'); d.className = 'duck'; d.style.left = spots[i][0] + 'px'; d.style.top = spots[i][1] + 'px';
+    d.innerHTML = duckSvg('#fff2b3', '#e8c45a') + '<div class="t">Baby ' + DJ.letters[i] + '</div>';
+    tub.appendChild(d); return { el: d, sex: s, i: i, cover: [], found: false };
+  });
+  // foam: big bubbles over each duck, plus extra ones all over the bath
+  var bubbles = [];
+  function add(x, y, r, duck){
+    var b = document.createElement('div'); b.className = 'b'; b.style.width = b.style.height = (r*2) + 'px'; b.style.left = (x - r) + 'px'; b.style.top = (y - r) + 'px';
+    b.style.animationDelay = (-Math.random()*3) + 's'; tub.appendChild(b);
+    var o = { el: b, x: x, y: y, r: r, popped: false }; bubbles.push(o);
+    b.addEventListener('pointerdown', function(){ pop(o); });
+    return o;
+  }
+  ducks.forEach(function(d){
+    var cx = parseFloat(d.el.style.left) + 31, cy = parseFloat(d.el.style.top) + 28;
+    d.own = [[0,0,30],[-22,-6,20],[22,-4,21],[-10,18,19],[14,18,20],[0,-22,18]].map(function(p){ return add(cx + p[0], cy + p[1], p[2]); });
+  });
+  for (var k=0;k<16;k++) add(24 + Math.random()*272, 38 + Math.random()*70, 12 + Math.random()*14);
+  ducks.forEach(function(d){ d.cover = d.own; });
+  var popped = 0, left = N, countEl = document.getElementById('count');
+  function pop(b){
+    DJ.audio(); if (b.popped) return; b.popped = true; b.el.classList.add('pop'); popped++;
+    var f = 500 + Math.random()*500; (function(){ try { DJ.sfx.pop(); } catch(e){} })(); DJ.buzz(12);
+    countEl.textContent = 'Bubbles popped: ' + popped;
+    ducks.forEach(function(d){ if (!d.found && d.cover.every(function(c){ return c.popped; })) found(d); });
+  }
+  function found(d){
+    d.found = true; var blue = d.sex === 'B';
+    d.el.innerHTML = duckSvg(blue ? '#8ec5e8' : '#f4b6c8', blue ? '#3f86b8' : '#c9577a') + '<div class="t" style="color:' + (blue ? '#3f86b8' : '#c9577a') + '">Baby ' + DJ.letters[d.i] + ': ' + (blue ? 'Boy' : 'Girl') + '</div>';
+    d.el.classList.add('found'); DJ.sfx.match(); DJ.buzz([30,40,30]);
+    var c = document.createElement('span'); c.className = 'chip ' + d.sex; c.textContent = 'Baby ' + DJ.letters[d.i] + ': ' + (blue ? 'Boy' : 'Girl'); chips.appendChild(c);
+    if (--left === 0) { sub.textContent = 'Rub-a-dub-dub, everyone’s in the tub!';
+      bubbles.forEach(function(b, i){ if (!b.popped) setTimeout(function(){ b.popped = true; b.el.classList.add('pop'); }, i*30); });
+      setTimeout(function(){ DJ.showResult(document.getElementById('result')); document.getElementById('all').style.visibility = 'hidden'; }, 900); }
+    else sub.textContent = 'Quack! Someone’s in there! Keep popping';
+  }
+  document.getElementById('all').addEventListener('click', function(){ DJ.audio(); bubbles.slice().forEach(function(b, i){ setTimeout(function(){ pop(b); }, i*60); }); });
+})();
+</script>
+</body>
+</html>
