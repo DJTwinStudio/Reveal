@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Special delivery!</title>
+<meta name="description" content="Someone has a surprise for you. Catch the stork's deliveries to reveal it.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Special delivery!">
+<meta property="og:description" content="Someone has a surprise for you. Catch the stork's deliveries to reveal it.">
+<meta property="og:image" content="https://djtwinstudio.github.io/Reveal/preview-stork.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fbf6ef">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="g/core.css">
+<style>
+  .play { position:relative; width:100%; max-width:360px; margin:0 auto; aspect-ratio: 3 / 4; border-radius:20px; overflow:hidden;
+          background:linear-gradient(#cfe8f6, #f6efe4 75%); touch-action:none; box-shadow:0 0 0 2px #efe2cf; }
+  .play canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; gap:10px; align-items:center; justify-content:center; background:rgba(255,255,255,.6); z-index:2; }
+  .overlay p { margin:0; font-size:14px; opacity:.8; max-width:240px; }
+  .score { position:absolute; top:10px; left:12px; font:600 15px Fredoka, sans-serif; color:#4a3f4b; z-index:1; background:rgba(255,255,255,.7); padding:3px 10px; border-radius:999px; }
+</style>
+<script>window.DJCFG = { res: "BGG" };</script>
+<script src="g/core.js"></script>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main class="card">
+  <p class="tiny">A little surprise</p>
+  <h1>Special delivery!</h1>
+  <p class="sub" id="sub">Move the basket to catch the stork's bundles</p>
+  <div class="play" id="play">
+    <canvas id="cv"></canvas>
+    <div class="score" id="score">Caught: 0 / 8</div>
+    <div class="overlay" id="overlay"><button class="btn" id="go">Tap to play</button><p>Drag the basket left and right to catch the bundles</p></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <p class="result" id="result" aria-live="polite"></p>
+  <div class="help"><button id="all" type="button">Too tricky? Tap to reveal</button></div>
+  <p class="foot">DJTwinStudio</p>
+</main>
+<script>
+(function(){
+  var NEED = 8;
+  var play = document.getElementById('play'), cv = document.getElementById('cv'), x, W, H, dpr;
+  var scoreEl = document.getElementById('score'), sub = document.getElementById('sub');
+  var basket = { x: .5, w: .26 }, stork = { x: -0.2, dir: 1 }, bundles = [], caught = 0, phase = 'idle', finalDrops = [], t0 = 0, spawnT = 0, landed = [];
+  function size(){ dpr = window.devicePixelRatio || 1; var r = play.getBoundingClientRect(); W = cv.width = Math.round(r.width*dpr); H = cv.height = Math.round(r.height*dpr); x = cv.getContext('2d'); }
+  size();
+
+  function drawStork(px, py, flap, dir){
+    var s = W/360; x.save(); x.translate(px, py); x.scale(dir*s, s);
+    x.fillStyle = '#fff'; x.strokeStyle = '#4a3f4b'; x.lineWidth = 2;
+    x.beginPath(); x.ellipse(0, 0, 34, 16, 0, 0, 7); x.fill(); x.stroke();                                   // body
+    x.beginPath(); x.moveTo(-6, -6); x.quadraticCurveTo(-30, -30 - flap*18, -58, -10 - flap*26); x.quadraticCurveTo(-30, -4, -6, 4); x.closePath(); x.fill(); x.stroke(); // wing
+    x.fillStyle = '#2f2a33'; x.beginPath(); x.moveTo(-48, -14 - flap*24); x.lineTo(-58, -10 - flap*26); x.lineTo(-44, -6 - flap*14); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(26, -6); x.quadraticCurveTo(40, -20, 48, -22); x.lineTo(52, -14); x.quadraticCurveTo(42, -10, 32, 4); x.closePath(); x.fill(); x.stroke(); // neck
+    x.beginPath(); x.arc(50, -20, 8, 0, 7); x.fill(); x.stroke();                                              // head
+    x.fillStyle = '#e8854a'; x.beginPath(); x.moveTo(56, -22); x.lineTo(82, -16); x.lineTo(56, -15); x.closePath(); x.fill();  // beak
+    x.fillStyle = '#2f2a33'; x.beginPath(); x.arc(52, -22, 1.8, 0, 7); x.fill();
+    x.strokeStyle = '#e8854a'; x.lineWidth = 3; x.beginPath(); x.moveTo(-26, 8); x.lineTo(-50, 22); x.moveTo(-20, 10); x.lineTo(-44, 26); x.stroke(); // legs
+    x.restore();
+  }
+  function drawBundle(px, py, sex, label, rot){
+    var s = W/360; x.save(); x.translate(px, py); x.rotate(rot || 0); x.scale(s, s);
+    var fill = sex === 'B' ? '#8ec5e8' : sex === 'G' ? '#f4b6c8' : '#fff';
+    x.fillStyle = fill; x.strokeStyle = '#c9b89e'; x.lineWidth = 2;
+    x.beginPath(); x.ellipse(0, 4, 20, 24, 0, 0, 7); x.fill(); x.stroke();
+    x.fillStyle = '#ffe2cf'; x.beginPath(); x.arc(0, -10, 11, 0, 7); x.fill(); x.stroke();
+    x.fillStyle = '#4a3f4b'; x.beginPath(); x.arc(-4, -11, 1.4, 0, 7); x.arc(4, -11, 1.4, 0, 7); x.fill();
+    x.strokeStyle = '#d27b8b'; x.lineWidth = 1.5; x.beginPath(); x.arc(0, -7, 3, .2, 2.9); x.stroke();
+    x.strokeStyle = sex ? 'rgba(255,255,255,.8)' : '#e9dcc7'; x.lineWidth = 3; x.beginPath(); x.moveTo(-16, 6); x.lineTo(16, 12); x.stroke();
+    if (label) { x.fillStyle = '#4a3f4b'; x.font = '600 13px Fredoka, Nunito, sans-serif'; x.textAlign = 'center'; x.fillText(label, 0, 44); }
+    x.restore();
+  }
+  function drawBasket(){
+    var bw = basket.w*W, bx = basket.x*W - bw/2, by = H*.86, bh = H*.09;
+    x.fillStyle = '#c99a5c'; x.strokeStyle = '#8f6a3a'; x.lineWidth = 2*dpr;
+    x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + bw, by); x.lineTo(bx + bw*.9, by + bh); x.lineTo(bx + bw*.1, by + bh); x.closePath(); x.fill(); x.stroke();
+    x.strokeStyle = 'rgba(143,106,58,.5)'; for (var i=1;i<6;i++){ x.beginPath(); x.moveTo(bx + bw*i/6, by); x.lineTo(bx + bw*(.1 + .8*i/6), by + bh); x.stroke(); }
+    x.fillStyle = '#f7f1e6'; x.beginPath(); x.ellipse(basket.x*W, by, bw*.5, bh*.18, 0, 0, 7); x.fill();
+  }
+  function clouds(t){
+    x.fillStyle = 'rgba(255,255,255,.8)';
+    [[.2,.25,1],[.75,.15,.8],[.55,.42,.6]].forEach(function(c){ var cx = ((c[0] + t*0.00002*c[2]) % 1.3 - .15)*W, cy = c[1]*H, r = 22*dpr*c[2];
+      x.beginPath(); x.arc(cx, cy, r, 0, 7); x.arc(cx + r, cy - r*.4, r*1.1, 0, 7); x.arc(cx + r*2, cy, r*.9, 0, 7); x.fill(); });
+  }
+  function loop(t){
+    var dt = Math.min(40, t - (loop.last || t)); loop.last = t;
+    x.clearRect(0,0,W,H); clouds(t);
+    var speed = phase === 'final' ? 0.00012 : 0.00022 + caught*0.000012;
+    stork.x += stork.dir*speed*dt; if (stork.x > 1.08) stork.dir = -1; if (stork.x < -0.08) stork.dir = 1;
+    var sy = H*.13 + Math.sin(t/300)*H*.01, flap = (Math.sin(t/120) + 1)/2;
+    if (phase === 'play' && t > spawnT && stork.x > .08 && stork.x < .92) {
+      bundles.push({ x: stork.x*W, y: sy + 20*dpr, vy: (0.12 + caught*0.012)*dpr, rot: 0, vr: (Math.random()-.5)*0.004 });
+      spawnT = t + 1100 - caught*40;
+    }
+    if (phase === 'final' && finalDrops.length && t > spawnT && stork.x > .25 && stork.x < .75) {
+      var f = finalDrops.shift(); bundles.push({ x: stork.x*W, y: sy + 20*dpr, vy: 0.1*dpr, rot: 0, vr: 0, sex: f.sex, i: f.i, final: true }); spawnT = t + 1400;
+    }
+    var by = H*.86;
+    bundles = bundles.filter(function(b){
+      b.y += b.vy*dt; b.rot += b.vr*dt;
+      if (b.final) b.x += ((basket.x*W) - b.x)*0.02;                                  // final bundles drift into the basket
+      if (b.y > by - 18*dpr && b.y < by + 10*dpr && Math.abs(b.x - basket.x*W) < basket.w*W*.55) { catchIt(b); return false; }
+      if (b.y > H + 40*dpr) { if (b.final) { catchIt(b); } return false; }
+      drawBundle(b.x, b.y, b.final ? null : null, null, b.rot); return true;
+    });
+    drawStork(stork.x*W, sy, flap, stork.dir);
+    drawBasket();
+    landed.forEach(function(l, k){ var n = landed.length; drawBundle(basket.x*W + (k - (n-1)/2)*30*(W/360), by - 22*dpr, l.open ? l.sex : null, null, 0); });
+    if (phase !== 'end' || bundles.length) requestAnimationFrame(loop);
+  }
+  function catchIt(b){
+    if (b.final) { landed.push(b); DJ.sfx.flip(); var chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = 'Baby ' + DJ.letters[b.i] + ' delivered!'; document.getElementById('chips').appendChild(chip);
+      setTimeout(function(){ b.open = true; chip.className = 'chip ' + b.sex; chip.textContent = 'Baby ' + DJ.letters[b.i] + ': ' + (b.sex === 'B' ? 'Boy' : 'Girl'); DJ.sfx.pop(); DJ.buzz(40);
+        if (landed.filter(function(l){ return l.open; }).length === DJ.babies.length) end(); }, 900);
+      return; }
+    caught++; DJ.sfx.pop(); DJ.buzz(20); scoreEl.textContent = 'Caught: ' + Math.min(caught, NEED) + ' / ' + NEED;
+    if (caught >= NEED && phase === 'play') { phase = 'final'; bundles = []; sub.textContent = 'Here comes the special delivery...';
+      finalDrops = DJ.babies.map(function(s, i){ return { sex: s, i: i }; }); spawnT = performance.now() + 800; }
+  }
+  window.__stork = function(){ var b = bundles.filter(function(q){ return true; }).sort(function(a,c){ return c.y - a.y; })[0]; return b ? b.x / W : null; };
+  function end(){ phase = 'end'; sub.textContent = 'Special delivery complete!'; setTimeout(function(){ DJ.showResult(document.getElementById('result')); document.getElementById('all').style.visibility = 'hidden'; }, 500); }
+  function move(e){ var r = play.getBoundingClientRect(); basket.x = Math.max(basket.w/2, Math.min(1 - basket.w/2, (e.clientX - r.left)/r.width)); }
+  play.addEventListener('pointerdown', function(e){ if (phase === 'idle' || e.target.closest('button')) return; play.setPointerCapture(e.pointerId); move(e); });
+  play.addEventListener('pointermove', function(e){ if (e.buttons || e.pointerType === 'mouse') move(e); });
+  function start(){ DJ.audio(); if (phase !== 'idle') return; phase = 'play'; document.getElementById('overlay').style.display = 'none'; spawnT = performance.now() + 600; requestAnimationFrame(loop); }
+  document.getElementById('go').addEventListener('click', start);
+  document.getElementById('all').addEventListener('click', function(){ start(); caught = NEED - 1; catchIt({}); });
+  // first frame behind the overlay
+  (function(){ x.clearRect(0,0,W,H); clouds(0); drawStork(W*.5, H*.13, .5, 1); drawBasket(); })();
+})();
+</script>
+</body>
+</html>

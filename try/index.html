@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the games | DJTwinStudio</title>
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Try the DJTwinStudio reveal games">
+<meta property="og:description" content="Play every twins and triplets reveal game before you buy.">
+<meta property="og:image" content="https://djtwinstudio.github.io/Reveal/preview-try.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#4a3f4b; --gold:#d9b46a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fbf6ef; color:var(--ink); font-family:Nunito, system-ui, sans-serif; padding:28px 14px 40px;
+         background-image: radial-gradient(circle at 10% 5%, #f7e6ee 0 140px, transparent 141px), radial-gradient(circle at 95% 60%, #e3f0f8 0 170px, transparent 171px); }
+  .wrap { max-width:760px; margin:0 auto; }
+  .tiny { font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:600; margin:0; text-align:center; }
+  h1 { font-family:Fredoka, sans-serif; font-weight:600; font-size:34px; text-align:center; margin:6px 0 4px; }
+  .lead { text-align:center; margin:0 auto 22px; max-width:520px; opacity:.85; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; }
+  .g { background:#fff; border:2px solid #f1e6d6; border-radius:22px; padding:18px 16px 16px; box-shadow:0 8px 26px rgba(74,63,75,.08); }
+  .g .ic { font-size:34px; line-height:1; }
+  .g h2 { font-family:Fredoka, sans-serif; font-weight:600; font-size:20px; margin:8px 0 4px; }
+  .g p { margin:0 0 10px; font-size:14px; opacity:.8; }
+  .g .new { display:inline-block; font-size:11px; font-weight:700; background:#fff1cf; color:#a07b33; border-radius:999px; padding:2px 8px; vertical-align:3px; margin-left:4px; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .row b { width:100%; font-size:12px; letter-spacing:.08em; text-transform:uppercase; opacity:.6; margin-top:4px; }
+  .row a { text-decoration:none; font-size:13px; font-weight:600; color:var(--ink); background:#f6f0e7; border-radius:999px; padding:6px 10px; display:inline-flex; gap:4px; align-items:center; }
+  .row a:hover { background:#efe4d3; }
+  .d { width:9px; height:9px; border-radius:50%; display:inline-block; } .d.B { background:#8ec5e8; } .d.G { background:#f4b6c8; }
+  .foot { text-align:center; font-size:12px; opacity:.6; margin-top:22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="tiny">DJTwinStudio</p>
+  <h1>Try the reveal games</h1>
+  <p class="lead">Play every game before you buy. Pick a game and any result for twins or triplets. Your own links work exactly the same, just with your result locked in.</p>
+  <div class="grid" id="grid"></div>
+  <p class="foot">Demo links only. Find these games in the DJTwinStudio Etsy shop.</p>
+</div>
+<script>
+  var GAMES = [
+    ['scan',    '🩺', 'Ultrasound Scan', 'Rub the scan to find each heartbeat, then see boy or girl.', 1],
+    ['pairs',   '🧸', 'Find the Twins', 'A memory game. Match the pairs (or sets of 3), then flip each baby card.', 1],
+    ['rattle',  '🍼', 'Shake the Rattle', 'Shake your phone until the rattle pops open.', 1],
+    ['stork',   '🧺', 'Stork Delivery', 'Catch the stork’s bundles, then the special delivery arrives.', 1],
+    ['match',   '✨', 'Match 3 Scratch', 'Scratch 9 gold spots and find 3 the same.', 0],
+    ['scratch', '🎟️', 'Scratch Reveal', 'One scratch circle for each baby.', 0]
+  ];
+  var R = { Twins:['BB','GG','BG'], Triplets:['BBB','GGG','BBG','BGG'] };
+  var NM = { BB:'2 boys', GG:'2 girls', BG:'boy + girl', BBB:'3 boys', GGG:'3 girls', BBG:'2 boys + girl', BGG:'boy + 2 girls' };
+  var html = '';
+  GAMES.forEach(function(g){
+    html += '<div class="g"><div class="ic">' + g[1] + '</div><h2>' + g[2] + (g[4] ? '<span class="new">NEW</span>' : '') + '</h2><p>' + g[3] + '</p>';
+    Object.keys(R).forEach(function(k){
+      html += '<div class="row"><b>' + k + '</b>' + R[k].map(function(r){
+        return '<a href="' + g[0] + '.html?r=' + r + '">' + r.split('').map(function(s){ return '<span class="d ' + s + '"></span>'; }).join('') + ' ' + NM[r] + '</a>'; }).join('') + '</div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('grid').innerHTML = html;
+</script>
+</body>
+</html>

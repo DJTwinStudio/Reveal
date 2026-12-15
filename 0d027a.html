@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shake the rattle!</title>
+<meta name="description" content="Someone has a surprise for you. Shake the rattle to reveal it.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Shake the rattle!">
+<meta property="og:description" content="Someone has a surprise for you. Shake the rattle to reveal it.">
+<meta property="og:image" content="https://djtwinstudio.github.io/Reveal/preview-rattle.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fbf6ef">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="g/core.css">
+<style>
+  .stage { position:relative; height:330px; display:flex; align-items:center; justify-content:center; touch-action:manipulation; }
+  #rattle { width:190px; height:300px; transform-origin:50% 85%; cursor:pointer; }
+  #rattle.shake { animation:shake .35s ease-in-out; }
+  @keyframes shake { 0%{transform:rotate(0)} 20%{transform:rotate(-16deg) translateX(-6px)} 45%{transform:rotate(14deg) translateX(6px)} 70%{transform:rotate(-8deg)} 100%{transform:rotate(0)} }
+  #lid { transition:transform 1s cubic-bezier(.3,1.4,.5,1); transform-origin:150px 60px; }
+  #lid { transition:transform .9s cubic-bezier(.3,1.4,.5,1), opacity .9s; } #lid.off { transform:translate(0,-90px) rotate(-18deg); opacity:0; }
+  .bead { transition:transform .25s; }
+  .meter { height:14px; border-radius:999px; background:#f1e9dd; overflow:hidden; max-width:260px; margin:0 auto; }
+  .meter i { display:block; height:100%; width:0; background:linear-gradient(90deg, #8ec5e8, #d9b46a, #f4b6c8); transition:width .25s; }
+  .balls { display:flex; gap:14px; justify-content:center; margin-top:14px; min-height:0; }
+  .ball { width:74px; height:74px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff;
+          font:600 15px Fredoka, sans-serif; background:radial-gradient(circle at 35% 30%, #fff, #e6dccd 60%, #bfb3a1);
+          animation:drop .7s cubic-bezier(.3,1.5,.5,1) both; transition:background .6s; }
+  .ball small { font-size:11px; opacity:.9; }
+  .ball.B { background:radial-gradient(circle at 35% 30%, #cfe7f6, #8ec5e8 55%, #3f86b8); }
+  .ball.G { background:radial-gradient(circle at 35% 30%, #fde3eb, #f4b6c8 55%, #c9577a); }
+  @keyframes drop { from { transform:translateY(-140px) scale(.6); opacity:0 } to { transform:none; opacity:1 } }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; gap:10px; align-items:center; justify-content:center; background:rgba(255,255,255,.75); z-index:2; border-radius:20px; }
+  .overlay p { margin:0; font-size:14px; opacity:.8; }
+</style>
+<script>window.DJCFG = { res: "BBG" };</script>
+<script src="g/core.js"></script>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main class="card">
+  <p class="tiny">A little surprise</p>
+  <h1>Shake the rattle!</h1>
+  <p class="sub" id="sub">Shake your phone (or tap the rattle) to shake out the news</p>
+  <div class="stage" id="stage">
+    <svg id="rattle" viewBox="0 0 300 470" aria-label="Baby rattle">
+      <defs>
+        <radialGradient id="glass" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f6ede0"/><stop offset="1" stop-color="#e2d3bd"/></radialGradient>
+        <linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#f1d79c"/><stop offset=".5" stop-color="#d9b46a"/><stop offset="1" stop-color="#b8924a"/></linearGradient>
+      </defs>
+      <rect x="128" y="260" width="44" height="170" rx="22" fill="url(#gold)"/>
+      <circle cx="150" cy="440" r="26" fill="url(#gold)"/>
+      <rect x="112" y="244" width="76" height="26" rx="13" fill="#c9a35d"/>
+      <circle cx="150" cy="150" r="110" fill="url(#glass)" stroke="#d9b46a" stroke-width="6"/>
+      <g id="beads"></g>
+      <g id="lid"><path d="M40 150 A110 110 0 0 1 260 150 Z" fill="url(#glass)" stroke="#d9b46a" stroke-width="6"/>
+        <path d="M70 112 Q150 60 230 112" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+        <circle cx="150" cy="40" r="14" fill="url(#gold)"/></g>
+      <path d="M48 175 Q150 205 252 175" fill="none" stroke="#d9b46a" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>
+    </svg>
+    <div class="overlay" id="overlay"><button class="btn" id="go">Tap to start</button><p>Turn your sound on</p></div>
+  </div>
+  <div class="meter"><i id="meter"></i></div>
+  <div class="balls" id="balls"></div>
+  <p class="result" id="result" aria-live="polite"></p>
+  <div class="help"><button id="all" type="button">Can't shake? Tap to reveal</button></div>
+  <p class="foot">DJTwinStudio</p>
+</main>
+<script>
+(function(){
+  var NEED = 14, count = 0, done = false, started = false;
+  var rattle = document.getElementById('rattle'), meter = document.getElementById('meter'), sub = document.getElementById('sub');
+  var beadsG = document.getElementById('beads'), N = DJ.babies.length;
+  var beads = [];
+  for (var i=0;i<N;i++){
+    var c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx', 150 + (i - (N-1)/2)*52); c.setAttribute('cy', 200); c.setAttribute('r', 22);
+    c.setAttribute('fill', '#e9e2d7'); c.setAttribute('stroke', '#cbbfae'); c.setAttribute('stroke-width', 3); c.setAttribute('class', 'bead');
+    beadsG.appendChild(c); beads.push(c);
+  }
+  function shake(){
+    if (!started || done) return;
+    count++; meter.style.width = Math.min(100, count/NEED*100) + '%';
+    rattle.classList.remove('shake'); void rattle.getBoundingClientRect(); rattle.classList.add('shake');
+    beads.forEach(function(b){ b.style.transform = 'translate(' + (Math.random()*40-20) + 'px,' + (Math.random()*-60) + 'px)'; });
+    setTimeout(function(){ beads.forEach(function(b){ b.style.transform = ''; }); }, 220);
+    DJ.sfx.rattle(); DJ.buzz(25);
+    sub.textContent = count < NEED*0.5 ? 'Keep shaking!' : count < NEED ? 'Almost there... shake harder!' : 'Here they come!';
+    if (count >= NEED) open();
+  }
+  function open(){
+    done = true; document.getElementById('lid').classList.add('off'); DJ.sfx.pop();
+    var box = document.getElementById('balls');
+    DJ.babies.forEach(function(s, i){
+      setTimeout(function(){
+        beads[i].style.opacity = 0;
+        var b = document.createElement('div'); b.className = 'ball'; b.innerHTML = '?<small>Baby ' + DJ.letters[i] + '</small>'; box.appendChild(b); DJ.sfx.flip();
+        setTimeout(function(){ b.classList.add(s); b.innerHTML = (s === 'B' ? 'Boy' : 'Girl') + '<small>Baby ' + DJ.letters[i] + '</small>'; DJ.sfx.pop(); DJ.buzz(40); }, 1100);
+      }, 500 + i*700);
+    });
+    setTimeout(function(){ DJ.showResult(document.getElementById('result')); document.getElementById('all').style.visibility = 'hidden'; sub.textContent = 'The rattle has spoken!'; }, 1900 + N*700);
+  }
+  // motion: count a shake on a strong change in acceleration
+  var lastT = 0, lastA = null;
+  function onMotion(e){
+    var a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
+    var v = [a.x||0, a.y||0, a.z||0];
+    if (lastA) { var d = Math.abs(v[0]-lastA[0]) + Math.abs(v[1]-lastA[1]) + Math.abs(v[2]-lastA[2]);
+      var t = Date.now(); if (d > 22 && t - lastT > 180) { lastT = t; shake(); } }
+    lastA = v;
+  }
+  document.getElementById('go').addEventListener('click', function(){
+    DJ.audio(); started = true; document.getElementById('overlay').style.display = 'none';
+    if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') {
+      DeviceMotionEvent.requestPermission().then(function(s){ if (s === 'granted') window.addEventListener('devicemotion', onMotion); }).catch(function(){});
+    } else window.addEventListener('devicemotion', onMotion);
+  });
+  rattle.addEventListener('click', shake);
+  document.getElementById('all').addEventListener('click', function(){
+    DJ.audio(); started = true; document.getElementById('overlay').style.display = 'none';
+    var k = setInterval(function(){ if (done) clearInterval(k); else { count = NEED - 1; shake(); } }, 200);
+  });
+})();
+</script>
+</body>
+</html>
