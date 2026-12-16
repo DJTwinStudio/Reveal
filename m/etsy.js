@@ -2,6 +2,12 @@
 window.__dj = {
   B: "https://djtwinstudio.github.io/Reveal/m/",
   PDFS: {
+    pinata: ["DJTwinStudio Twins Whack the Pinata Reveal.pdf", "DJTwinStudio Triplets Whack the Pinata Reveal.pdf"],
+    cake: ["DJTwinStudio Twins Cut the Cake Reveal.pdf", "DJTwinStudio Triplets Cut the Cake Reveal.pdf"],
+    bubbles: ["DJTwinStudio Twins Bubble Bath Pop Reveal.pdf", "DJTwinStudio Triplets Bubble Bath Pop Reveal.pdf"],
+    word: ["DJTwinStudio Twins Baby Word Guess Reveal.pdf", "DJTwinStudio Triplets Baby Word Guess Reveal.pdf"],
+    crystal: ["DJTwinStudio Twins Crystal Ball Fortune Reveal.pdf", "DJTwinStudio Triplets Crystal Ball Fortune Reveal.pdf"],
+    safe: ["DJTwinStudio Twins Crack the Safe Reveal.pdf", "DJTwinStudio Triplets Crack the Safe Reveal.pdf"],
     scan: ["DJTwinStudio Twins Ultrasound Scan Reveal.pdf", "DJTwinStudio Triplets Ultrasound Scan Reveal.pdf"],
     pairs: ["DJTwinStudio Twins Find the Twins Memory Game.pdf", "DJTwinStudio Triplets Find the Triplets Memory Game.pdf"],
     rattle: ["DJTwinStudio Twins Shake the Rattle Reveal.pdf", "DJTwinStudio Triplets Shake the Rattle Reveal.pdf"],
