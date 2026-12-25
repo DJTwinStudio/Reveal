@@ -138,7 +138,7 @@
   function celebrate(){
     var res = document.getElementById('result');
     res.innerHTML = LINE.replace(/(boys?)/g,'<span class="b">$1</span>').replace(/(girls?)/g,'<span class="g">$1</span>');
-    res.classList.add('show');
+    res.classList.add('show'); setTimeout(function(){ try { res.scrollIntoView({ block:'center' }); } catch(e){} }, 700);
     document.getElementById('all').style.visibility = 'hidden';
     confetti();
   }

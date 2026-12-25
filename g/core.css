@@ -28,3 +28,8 @@ h1 { font-family:Fredoka, Nunito, sans-serif; font-weight:600; font-size:29px; m
 .demo-bar { position:fixed; top:0; left:0; right:0; background:linear-gradient(90deg,#cfe7f6,#fbd3e0); color:#4a3f5c; font-weight:600; font-size:12px; padding:6px 10px; text-align:center; z-index:60; }
 .demo-bar a { color:#c9577a; }
 @media (max-width:380px){ h1{ font-size:24px; } }
+
+/* Short screens and in-app browsers: keep the card scrollable so the title is never cut off */
+body { height:auto !important; min-height:100vh; min-height:100dvh; }
+body > .card { margin:auto !important; }
+button { touch-action:manipulation; }

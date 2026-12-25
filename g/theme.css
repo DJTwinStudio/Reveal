@@ -27,3 +27,8 @@ h1 { background:linear-gradient(90deg, #3f86b8, #8a6fb3 50%, #c9577a); -webkit-b
 .btn { background:linear-gradient(135deg, #f49ab8, #8ec5e8) !important; box-shadow:0 6px 18px rgba(201,87,122,.3) !important; }
 .foot { color:#c9577a; opacity:.55 !important; }
 .chip { background:#fdf0f5; }
+
+/* Short screens and in-app browsers: keep the card scrollable so the title is never cut off */
+body { height:auto !important; min-height:100vh; min-height:100dvh; }
+body > .card { margin:auto !important; }
+button { touch-action:manipulation; }

@@ -51,6 +51,7 @@
   function showResult(el){
     el.innerHTML = lineFor(res).replace(/(boys?)/g,'<span class="b">$1</span>').replace(/(girls?)/g,'<span class="g">$1</span>');
     el.classList.add('show'); sfx.chime(); confetti();
+    setTimeout(function(){ try { el.scrollIntoView({ block:'center' }); } catch(e){} }, 700);
   }
 
   function confetti(){
